@@ -1,20 +1,21 @@
 # Valve Gape Analysis
-# Project: Effects of parasitic infection on predation risk responses in
-#          blue mussels (Mytilus edulis)
 # Description:
 #   Response variable: mean fraction openness per 5-min interval (VC_5min_avg)
 #   Fixed effects: Status (infected/uninfected) * Group (Control/CM/HT/HS) * time
 #   Random effects: Rep / Beaker_ID (nested)
-#   Rep: accounts for variation between experimental blocks (batches)
-#   Beaker_ID nested within Rep: accounts for preparation order effects -
-#   within each block, mussels were prepared in a fixed order (sensor
-#   attachment, drying), so earlier-prepared individuals waited longer
-#   in beakers before cue water was added, potentially introducing
-#   handling-related stress that could influence behavioural responses
+#   Rep: experimental block
+#   Beaker_ID nested within Rep: one mussel per beaker, so this is a random
+#   intercept for each mussel. It accounts for the repeated 5-min
+#   measurements of the same mussel and for differences between individual
+#   mussels.
 #   Two approaches for time:
 #     - Model A: time as continuous variable (to assess trends over time)
 #     - Model B: time as categorical variable (to assess differences at
 #       each time point)
+#   Type III Wald tests use sum-to-zero contrasts, so main effects and
+#   lower-order interactions are tested averaged over the other factors,
+#   not at the reference levels. emmeans and emtrends results do not
+#   depend on the contrasts.
 
 # 1. Load libraries
 
@@ -30,6 +31,9 @@ library(glmmTMB)
 library(car)
 library(DHARMa)
 library(performance)
+
+# Sum-to-zero contrasts for all models in this script (for Type III tests)
+options(contrasts = c("contr.sum", "contr.poly"))
 
 # 2. Load and format data
 
@@ -78,8 +82,8 @@ total$time_min <- as.numeric(total$time_mid_min)  # midpoint of each 5-min bin (
 total$time_min_z <- scale(total$time_min)
 
 # Store mean and SD for back-transforming z-scores to minutes in figures
-time_mean <- mean(total$time_min)  # 17.5 min
-time_sd   <- sd(total$time_min)    # 8.54 min
+time_mean <- mean(total$time_min)
+time_sd   <- sd(total$time_min)
 
 # Fit Model A
 mod_continuous <- glmmTMB(
@@ -162,6 +166,14 @@ pairs(emm_group)
 emm_pred <- emmeans(mod_categorical, ~ Status | Group * time_bin, type = "response")
 emm_df   <- as.data.frame(emm_pred)
 
+# Comparisons averaged over the six time bins (follow-up of Status x Group)
+# Cue type effect within each infection status
+emm_group_avg <- emmeans(mod_categorical, ~ Group | Status)
+summary(emm_group_avg, type = "response")   # estimated proportion open
+pairs(emm_group_avg)                         # Tukey, logit scale
+# Infected vs uninfected within each cue type
+emm_status_avg <- emmeans(mod_categorical, ~ Status | Group)
+pairs(emm_status_avg)
 
 # 5. Supplementary: Shell length and infection intensity as covariates
 #    Valve gape - Table S0

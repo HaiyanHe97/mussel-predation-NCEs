@@ -1,6 +1,4 @@
 # Heart Rate Analysis
-# Project: Effects of parasitic infection on predation risk responses in
-#          blue mussels (Mytilus edulis)
 # Description:
 #   Response variable: heart rate (bpm) per 5-min interval
 #   Heart rate was estimated using the heartbeatr package. Raw PULSE data were
@@ -10,6 +8,11 @@
 #   readings within each window caused by signal noise.
 #   Fixed effects: Status (infected/uninfected) * Group (Control/CM/HT/HS) * time
 #   Random effects: Rep / Beaker_ID (nested)
+#   Rep: experimental block
+#   Beaker_ID nested within Rep: one mussel per beaker, so this is a random
+#   intercept for each mussel. It accounts for the repeated 5-min
+#   measurements of the same mussel and for differences between individual
+#   mussels.
 #   Two approaches for time:
 #     - Model A: time as continuous variable (to assess trends over time)
 #     - Model B: time as categorical variable (to assess differences at
@@ -99,11 +102,15 @@ View(hr_total)
 #    and whether these trends differ by Group and/or infection Status
 
 # Prepare continuous time variable
-hr_total$time_min <- as.numeric(as.character(hr_total$i)) * 5 - 2.5
+hr_total$time_min <- as.numeric(as.character(hr_total$i)) * 5 - 2.5  # bin midpoint (min)
+# Centre time so that the Status and Group effects (and their interaction)
+# in the Type III table are tested at the mean time of the recording, not at
+# time = 0. Slopes (per minute) are unchanged.
+hr_total$time_min_c <- hr_total$time_min - mean(hr_total$time_min)
 
 # Fit Model A
 mod_hr_continuous <- lmer(
-  bpm ~ Status * Group * time_min + (1 | Rep/Beaker_ID),
+  bpm ~ Status * Group * time_min_c + (1 | Rep/Beaker_ID),
   data = hr_total
 )
 
@@ -123,19 +130,19 @@ check_model(mod_hr_continuous)
 # Post-hoc: time slopes
 emtrends(mod_hr_continuous,
          ~ Group * Status,
-         var = "time_min")
+         var = "time_min_c")
 
 emtrends(mod_hr_continuous,
          pairwise ~ Group | Status,
-         var = "time_min")
+         var = "time_min_c")
 
 emtrends(mod_hr_continuous,
          pairwise ~ Status | Group,
-         var = "time_min")
+         var = "time_min_c")
 
 
 
-# 5. MODEL B: Time as categorical variable
+# 4. MODEL B: Time as categorical variable
 #    Purpose: assess heart rate differences at each specific time point
 #    and identify which time points show significant group/status differences
 
@@ -168,20 +175,28 @@ pairs(emm_hr_group)
 emm_hr_status <- emmeans(mod_hr_categorical, ~ Status | Group * time_bin)
 pairs(emm_hr_status)
 
+# Comparisons averaged over the five time bins (follow-up of Status x Group)
+# Cue type effect within each infection status
+emm_hr_group_avg <- emmeans(mod_hr_categorical, ~ Group | Status)
+emm_hr_group_avg                             # estimated bpm
+pairs(emm_hr_group_avg)                      # Tukey
+# Infected vs uninfected within each cue type
+emm_hr_status_avg <- emmeans(mod_hr_categorical, ~ Status | Group)
+pairs(emm_hr_status_avg)
 
 
-# 7. Table S0: Shell length and infection intensity as covariates
+# 5. Table S0: Shell length and infection intensity as covariates
 
 # Model A versions (time continuous)
 mod_hr_length_cont <- lmer(
-  bpm ~ Status * Group * time_min + Length.mm. + (1 | Rep/Beaker_ID),
+  bpm ~ Status * Group * time_min_c + Length.mm. + (1 | Rep/Beaker_ID),
   data = hr_total
 )
 summary(mod_hr_length_cont)
 anova(mod_hr_length_cont)
 
 mod_hr_intensity_cont <- lmer(
-  bpm ~ Status * Group * time_min + Intensity + (1 | Rep/Beaker_ID),
+  bpm ~ Status * Group * time_min_c + Intensity + (1 | Rep/Beaker_ID),
   data = hr_total
 )
 summary(mod_hr_intensity_cont)

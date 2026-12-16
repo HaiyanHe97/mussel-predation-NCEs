@@ -1,18 +1,21 @@
 # CV of Valve Gape Analysis
-# Project: Effects of parasitic infection on predation risk responses in
-#          blue mussels (Mytilus edulis)
 # Description:
 #   Response variable: coefficient of variation (CV) of valve gape per 5-min interval
 #   CV is log-transformed (log(CV + 0.01)) to meet normality assumptions
 #   Fixed effects: Status (infected/uninfected) * Group (Control/CM/HT/HS) * time
 #   Random effects: Rep / Beaker_ID (nested)
+#   Rep: experimental block
+#   Beaker_ID nested within Rep: one mussel per beaker, so this is a random
+#   intercept for each mussel. It accounts for the repeated 5-min
+#   measurements of the same mussel and for differences between individual
+#   mussels.
 #   Two approaches for time:
 #     - Model A: time as continuous variable (to assess trends over time)
 #     - Model B: time as categorical variable (to assess differences at
 #       each time point)
 #   Note: LMM used instead of GLMM (Beta) because response is log-transformed
-#   CV, not a bounded proportion. No need to standardize time (no
-#   convergence issues).
+#   CV, not a bounded proportion. In Model A, time is centred (not
+#   standardised), so slopes stay in units per minute.
 
 # 1. Load libraries
 
@@ -43,7 +46,7 @@ total$Group      <- factor(total$Group,      levels = c("Control", "CM", "HT", "
 total$Status     <- factor(total$Status,     levels = c("uninfected", "infected"))      # infection status
 total$Mussel_ID  <- factor(total$Mussel_ID)                                             # individual mussel ID
 total$Rep        <- factor(total$Rep)                                                   # experimental replicate (block)
-total$Beaker_ID  <- factor(total$Beaker_ID)                                            # beaker ID (preparation order)
+total$Beaker_ID  <- factor(total$Beaker_ID)                                            # beaker ID (one mussel per beaker)
 total$VC_5min_CV    <- as.numeric(total$VC_5min_CV)                                    # response: CV of valve gape
 total$Length.mm.    <- as.numeric(gsub(",", ".", total$Length.mm.))                    # shell length (mm)
 total$Intensity     <- as.numeric(total$Intensity)                                     # infection intensity (parasite count)
@@ -66,12 +69,14 @@ table(total$Group, total$Status)
 
 # Prepare continuous time variable
 total$time_min <- as.numeric(total$time_mid_min)  # midpoint of each 5-min bin (minutes)
-# Note: time is NOT standardized here because LMM does not have the same
-# convergence issues as GLMM with Beta family
+# Centre time so that the Status and Group effects (and their interaction)
+# in the Type III table are tested at the mean time of the recording, not at
+# time = 0. Slopes (per minute) are unchanged.
+total$time_min_c <- total$time_min - mean(total$time_min)
 
 # Fit Model A
 mod_continuous <- lmer(
-  VC_5min_logCV ~ Status * Group * time_min + (1 | Rep/Beaker_ID),
+  VC_5min_logCV ~ Status * Group * time_min_c + (1 | Rep/Beaker_ID),
   data = total
 )
 
@@ -89,23 +94,27 @@ qqnorm(resid(mod_continuous)); qqline(resid(mod_continuous))  # normality check
 check_model(mod_continuous)                             # visual diagnostics (performance)
 
 # Post-hoc: compare time slopes across Group * Status combinations
-# emtrends compares the slope of time_min for each combination
-# Negative slope = CV decreases over time (mussel activity becomes more regular)
+# emtrends compares the slope of time (per minute) for each combination
+# Negative slope = CV decreases over time (valve gape becomes less variable)
 emtrends(mod_continuous,
          ~ Group * Status,
-         var = "time_min")
+         var = "time_min_c")
 
 # Pairwise slope comparisons between Groups, within each Status level
 emtrends(mod_continuous,
          pairwise ~ Group | Status,
-         var = "time_min")
+         var = "time_min_c")
 
 # Pairwise slope comparisons between Status levels, within each Group
 emtrends(mod_continuous,
          pairwise ~ Status | Group,
-         var = "time_min")
+         var = "time_min_c")
 
-
+# Pairwise slope comparisons between Groups, averaged over infection status
+# (follow-up of the Group x time interaction)
+emtrends(mod_continuous,
+         pairwise ~ Group,
+         var = "time_min_c")
 
 
 # 4. MODEL B: Time as categorical variable
@@ -140,6 +149,15 @@ pairs(emm_group)
 emm_status <- emmeans(mod_categorical, ~ Status | Group * time_bin)
 pairs(emm_status)
 
+# Comparisons averaged over the six time bins (follow-up of Status x Group)
+# Cue type effect within each infection status
+emm_group_avg <- emmeans(mod_categorical, ~ Group | Status)
+emm_group_avg                                # estimated log(CV + 0.01)
+pairs(emm_group_avg)                         # Tukey
+# Infected vs uninfected within each cue type
+emm_status_avg <- emmeans(mod_categorical, ~ Status | Group)
+pairs(emm_status_avg)
+
 # Get model predictions for plotting
 emm_pred <- emmeans(mod_categorical, ~ Status | Group * time_bin)
 emm_df   <- as.data.frame(emm_pred)
@@ -151,14 +169,14 @@ emm_df$time_bin <- factor(emm_df$time_bin)
 
 # Model A versions (time continuous)
 mod_cv_length_cont <- lmer(
-  VC_5min_logCV ~ Status * Group * time_min + Length.mm. + (1 | Rep/Beaker_ID),
+  VC_5min_logCV ~ Status * Group * time_min_c + Length.mm. + (1 | Rep/Beaker_ID),
   data = total
 )
 summary(mod_cv_length_cont)
 anova(mod_cv_length_cont)
 
 mod_cv_intensity_cont <- lmer(
-  VC_5min_logCV ~ Status * Group * time_min + Intensity + (1 | Rep/Beaker_ID),
+  VC_5min_logCV ~ Status * Group * time_min_c + Intensity + (1 | Rep/Beaker_ID),
   data = total
 )
 summary(mod_cv_intensity_cont)
