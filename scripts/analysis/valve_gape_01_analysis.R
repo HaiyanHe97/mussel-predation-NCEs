@@ -176,7 +176,7 @@ emm_status_avg <- emmeans(mod_categorical, ~ Status | Group)
 pairs(emm_status_avg)
 
 # 5. Supplementary: Shell length and infection intensity as covariates
-#    Valve gape - Table S0
+#    Valve gape - Table S1
 
 # Model A (time continuous, standardised)
 

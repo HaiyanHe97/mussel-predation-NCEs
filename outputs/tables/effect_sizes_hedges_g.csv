@@ -1,0 +1,67 @@
+"Assay","Metric","Cue","Status","g","lower","upper","n_cue","n_control"
+"Aggregation and movement","Mean aggregation proportion","CM","uninfected",1.56,0.27,2.86,6,6
+"Aggregation and movement","Mean aggregation proportion","CM","infected",0.73,-0.44,1.89,6,6
+"Aggregation and movement","Mean aggregation proportion","HT","uninfected",1.9,0.54,3.26,6,6
+"Aggregation and movement","Mean aggregation proportion","HT","infected",1.4,0.13,2.66,6,6
+"Aggregation and movement","Mean aggregation proportion","HS","uninfected",1.06,-0.15,2.27,6,6
+"Aggregation and movement","Mean aggregation proportion","HS","infected",0.34,-0.8,1.48,6,6
+"Aggregation and movement","Maximum aggregation proportion","CM","uninfected",1.28,0.04,2.53,6,6
+"Aggregation and movement","Maximum aggregation proportion","CM","infected",0.75,-0.42,1.92,6,6
+"Aggregation and movement","Maximum aggregation proportion","HT","uninfected",1.64,0.33,2.95,6,6
+"Aggregation and movement","Maximum aggregation proportion","HT","infected",0.99,-0.21,2.18,6,6
+"Aggregation and movement","Maximum aggregation proportion","HS","uninfected",1.09,-0.12,2.3,6,6
+"Aggregation and movement","Maximum aggregation proportion","HS","infected",0.79,-0.39,1.96,6,6
+"Aggregation and movement","Total aggregation time","CM","uninfected",1.55,0.26,2.84,6,6
+"Aggregation and movement","Total aggregation time","CM","infected",0.59,-0.57,1.74,6,6
+"Aggregation and movement","Total aggregation time","HT","uninfected",1.78,0.45,3.12,6,6
+"Aggregation and movement","Total aggregation time","HT","infected",1.11,-0.11,2.32,6,6
+"Aggregation and movement","Total aggregation time","HS","uninfected",0.6,-0.55,1.76,6,6
+"Aggregation and movement","Total aggregation time","HS","infected",0.11,-1.03,1.24,6,6
+"Aggregation and movement","Time to first aggregation","CM","uninfected",-2.11,-3.68,-0.54,6,4
+"Aggregation and movement","Time to first aggregation","CM","infected",-0.75,-2.11,0.61,5,4
+"Aggregation and movement","Time to first aggregation","HT","uninfected",-1.47,-2.9,-0.05,6,4
+"Aggregation and movement","Time to first aggregation","HT","infected",-0.84,-2.21,0.53,5,4
+"Aggregation and movement","Time to first aggregation","HS","uninfected",-0.78,-2.14,0.58,5,4
+"Aggregation and movement","Time to first aggregation","HS","infected",-0.88,-2.26,0.5,5,4
+"Aggregation and movement","Mean total distance","CM","uninfected",1.36,0.1,2.61,6,6
+"Aggregation and movement","Mean total distance","CM","infected",0.41,-0.73,1.56,6,6
+"Aggregation and movement","Mean total distance","HT","uninfected",2.34,0.87,3.81,6,6
+"Aggregation and movement","Mean total distance","HT","infected",0.96,-0.24,2.15,6,6
+"Aggregation and movement","Mean total distance","HS","uninfected",1.26,0.02,2.5,6,6
+"Aggregation and movement","Mean total distance","HS","infected",0.71,-0.45,1.88,6,6
+"Aggregation and movement","Mean net displacement","CM","uninfected",0.89,-0.29,2.08,6,6
+"Aggregation and movement","Mean net displacement","CM","infected",-0.15,-1.29,0.98,6,6
+"Aggregation and movement","Mean net displacement","HT","uninfected",2,0.61,3.38,6,6
+"Aggregation and movement","Mean net displacement","HT","infected",0.94,-0.25,2.14,6,6
+"Aggregation and movement","Mean net displacement","HS","uninfected",1.02,-0.18,2.23,6,6
+"Aggregation and movement","Mean net displacement","HS","infected",0.11,-1.02,1.24,6,6
+"Aggregation and movement","Mean confinement index","CM","uninfected",-0.72,-1.89,0.45,6,6
+"Aggregation and movement","Mean confinement index","CM","infected",-0.28,-1.42,0.85,6,6
+"Aggregation and movement","Mean confinement index","HT","uninfected",0.56,-0.59,1.71,6,6
+"Aggregation and movement","Mean confinement index","HT","infected",0.37,-0.77,1.51,6,6
+"Aggregation and movement","Mean confinement index","HS","uninfected",-0.72,-1.89,0.45,6,6
+"Aggregation and movement","Mean confinement index","HS","infected",-0.16,-1.29,0.97,6,6
+"Aggregation and movement","Byssus thread count","CM","uninfected",1.35,0.1,2.61,6,6
+"Aggregation and movement","Byssus thread count","CM","infected",0.88,-0.31,2.06,6,6
+"Aggregation and movement","Byssus thread count","HT","uninfected",1.48,0.2,2.75,6,6
+"Aggregation and movement","Byssus thread count","HT","infected",1.57,0.28,2.86,6,6
+"Aggregation and movement","Byssus thread count","HS","uninfected",0.11,-1.02,1.25,6,6
+"Aggregation and movement","Byssus thread count","HS","infected",0.7,-0.46,1.87,6,6
+"Valve gape","Valve gape","CM","uninfected",-1.15,-1.73,-0.57,27,26
+"Valve gape","Valve gape","CM","infected",-0.56,-1.12,0,25,26
+"Valve gape","Valve gape","HT","uninfected",-0.8,-1.37,-0.24,26,26
+"Valve gape","Valve gape","HT","infected",-0.31,-0.86,0.24,26,26
+"Valve gape","Valve gape","HS","uninfected",-0.32,-0.87,0.22,26,26
+"Valve gape","Valve gape","HS","infected",-0.94,-1.52,-0.37,26,26
+"Valve gape","CV of valve gape (log)","CM","uninfected",1.28,0.69,1.87,27,26
+"Valve gape","CV of valve gape (log)","CM","infected",0.33,-0.22,0.89,25,26
+"Valve gape","CV of valve gape (log)","HT","uninfected",0.62,0.06,1.17,26,26
+"Valve gape","CV of valve gape (log)","HT","infected",0.28,-0.26,0.83,26,26
+"Valve gape","CV of valve gape (log)","HS","uninfected",0.22,-0.32,0.77,26,26
+"Valve gape","CV of valve gape (log)","HS","infected",0.56,0.01,1.11,26,26
+"Heart rate","Heart rate","CM","uninfected",-0.18,-0.7,0.35,31,26
+"Heart rate","Heart rate","CM","infected",0.22,-0.32,0.76,26,27
+"Heart rate","Heart rate","HT","uninfected",0.09,-0.45,0.63,27,26
+"Heart rate","Heart rate","HT","infected",0.11,-0.43,0.65,26,27
+"Heart rate","Heart rate","HS","uninfected",-0.48,-1.02,0.07,27,26
+"Heart rate","Heart rate","HS","infected",-0.21,-0.8,0.38,19,27

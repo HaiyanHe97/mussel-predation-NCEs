@@ -63,8 +63,8 @@ move_total$mean_A         <- as.numeric(move_total$mean_A)
 move_total$total_time_agg <- as.numeric(move_total$total_time_agg)
 
 # 1. Time to First Aggregation - Start_Time (min)
-#    Definition: latency from trial start until the first 5-min interval at
-#                which any aggregation was observed (proportion > 0).
+#    Definition: latency from trial start until the first video frame
+#                (1 frame per minute) in which any aggregation was observed.
 #                Arenas where no aggregation occurred throughout the trial
 #                have NA and are excluded from this analysis.
 #    Model: LMM with log(x+1) transformation
@@ -394,3 +394,106 @@ final_table <- cor_gross %>%
 
 final_table
 
+
+# 10. Table S1: Shell length and infection intensity as covariates
+#    Covariates per arena: mean shell length of the seven mussels
+#    (mean_length) and total number of metacercariae in the arena
+#    (sum_intensity; 0 in uninfected arenas).
+#    Each covariate is added to the main model of each metric; the covariate
+#    row of the ANOVA table is reported in Table S1.
+#    ART models cannot include a continuous covariate, so for total
+#    aggregation time and mean and maximum aggregation proportion the
+#    covariate is tested in an LMM on ranks.
+
+# Mean shell length per arena from the individual data
+move_raw <- read.csv("data/raw/movement_row_clean.csv",
+                     sep = ";", stringsAsFactors = FALSE, fileEncoding = "UTF-8")
+move_raw$Length.mm. <- as.numeric(move_raw$Length.mm.)
+
+# Arenas are identified by their allocated status (P_Status): in an infected
+# arena, a mussel found to be uninfected upon dissection has Status
+# "uninfected" but still belongs to that arena.
+arena_length <- move_raw %>%
+  group_by(ArenaID, Rep, Group, Status = P_Status) %>%
+  summarise(mean_length = mean(Length.mm., na.rm = TRUE),
+            n_mussels   = n(), .groups = "drop") %>%
+  mutate(Rep    = factor(Rep,    levels = levels(move_total$Rep)),
+         Group  = factor(Group,  levels = levels(move_total$Group)),
+         Status = factor(Status, levels = levels(move_total$Status)))
+
+move_cov <- move_total %>%
+  left_join(arena_length, by = c("ArenaID", "Rep", "Group", "Status"))
+
+# Data check: 48 arenas, 7 mussels each, no missing covariate
+nrow(move_cov)
+table(move_cov$n_mussels)
+sum(is.na(move_cov$mean_length))
+sum(is.na(move_cov$sum_intensity))
+
+move_cov_clean <- move_cov[!is.na(move_cov$Start_Time), ]
+
+# Time to first aggregation (LMM, log)
+lmm_time_length <- lmer(log(Start_Time + 1) ~ Status * Group + mean_length +
+                          (1 | Rep), data = move_cov_clean)
+anova(lmm_time_length)
+lmm_time_intensity <- lmer(log(Start_Time + 1) ~ Status * Group + sum_intensity +
+                             (1 | Rep), data = move_cov_clean)
+anova(lmm_time_intensity)
+
+# Total aggregation time (LMM on ranks)
+lmm_total_length <- lmer(rank(total_time_agg) ~ Status * Group + mean_length +
+                           (1 | Rep), data = move_cov)
+anova(lmm_total_length)
+lmm_total_intensity <- lmer(rank(total_time_agg) ~ Status * Group + sum_intensity +
+                              (1 | Rep), data = move_cov)
+anova(lmm_total_intensity)
+
+# Mean aggregation proportion (LMM on ranks)
+lmm_meanA_length <- lmer(rank(mean_A) ~ Status * Group + mean_length +
+                           (1 | Rep), data = move_cov)
+anova(lmm_meanA_length)
+lmm_meanA_intensity <- lmer(rank(mean_A) ~ Status * Group + sum_intensity +
+                              (1 | Rep), data = move_cov)
+anova(lmm_meanA_intensity)
+
+# Maximum aggregation proportion (LMM on ranks)
+lmm_Amax_length <- lmer(rank(Amax) ~ Status * Group + mean_length +
+                          (1 | Rep), data = move_cov)
+anova(lmm_Amax_length)
+lmm_Amax_intensity <- lmer(rank(Amax) ~ Status * Group + sum_intensity +
+                             (1 | Rep), data = move_cov)
+anova(lmm_Amax_intensity)
+
+# Mean total distance (LMM)
+lmm_gross_length <- lmer(mean_gross_mm ~ Group * Status + mean_length +
+                           (1 | Rep), data = move_cov)
+anova(lmm_gross_length)
+lmm_gross_intensity <- lmer(mean_gross_mm ~ Group * Status + sum_intensity +
+                              (1 | Rep), data = move_cov)
+anova(lmm_gross_intensity)
+
+# Mean net displacement (LMM, log)
+lmm_net_length <- lmer(log(mean_net_mm + 1) ~ Group * Status + mean_length +
+                         (1 | Rep), data = move_cov)
+anova(lmm_net_length)
+lmm_net_intensity <- lmer(log(mean_net_mm + 1) ~ Group * Status + sum_intensity +
+                            (1 | Rep), data = move_cov)
+anova(lmm_net_intensity)
+
+# Mean confinement index (LMM)
+lmm_ci_length <- lmer(mean_CI ~ Group * Status + mean_length +
+                        (1 | Rep), data = move_cov)
+anova(lmm_ci_length)
+lmm_ci_intensity <- lmer(mean_CI ~ Group * Status + sum_intensity +
+                           (1 | Rep), data = move_cov)
+anova(lmm_ci_intensity)
+
+# Byssus thread count (negative binomial GLMM, Type III Wald chi-square)
+op <- options(contrasts = c("contr.sum", "contr.poly"))
+glmm_by_length <- glmmTMB(Byssus ~ Group * Status + mean_length + (1 | Rep),
+                          family = nbinom2, data = move_cov)
+Anova(glmm_by_length, type = 3)
+glmm_by_intensity <- glmmTMB(Byssus ~ Group * Status + sum_intensity + (1 | Rep),
+                             family = nbinom2, data = move_cov)
+Anova(glmm_by_intensity, type = 3)
+options(op)

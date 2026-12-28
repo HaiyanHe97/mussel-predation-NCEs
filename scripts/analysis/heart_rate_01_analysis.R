@@ -185,7 +185,7 @@ emm_hr_status_avg <- emmeans(mod_hr_categorical, ~ Status | Group)
 pairs(emm_hr_status_avg)
 
 
-# 5. Table S0: Shell length and infection intensity as covariates
+# 5. Table S1: Shell length and infection intensity as covariates
 
 # Model A versions (time continuous)
 mod_hr_length_cont <- lmer(
