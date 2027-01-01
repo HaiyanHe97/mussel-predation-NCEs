@@ -497,3 +497,4 @@ glmm_by_intensity <- glmmTMB(Byssus ~ Group * Status + sum_intensity + (1 | Rep)
                              family = nbinom2, data = move_cov)
 Anova(glmm_by_intensity, type = 3)
 options(op)
+
